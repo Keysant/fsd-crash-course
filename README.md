@@ -15,3 +15,4 @@ One folder per module, for example `module-01/ex1-hello-team.c`. Every exercise 
 
 ## What I learned
 (One line per module, added as I go.)
+## In module 0 I learned how to set things up and get working, the basics behind all the tools I use to create things
