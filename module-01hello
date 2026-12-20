@@ -1,9 +1,0 @@
-#include <stdio.h>
-
-int main(void)
-{
-    printf("Hello\n");
-    printf("Ankit Kumar, Formula SAE Driverless\n");
-
-    return 0;
-}
