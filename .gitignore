@@ -56,3 +56,4 @@ dkms.conf
 
 # Compiled program from main.c
 /main
+as-state-machine/asm

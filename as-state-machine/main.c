@@ -8,9 +8,9 @@ int main()
     int res_ok = 1;
     float speed_kmh = 0.0f;
     printf("AS state machine v0.1\n");
-    printf("asms_on: %d\n", asms_on);
+    printf("asms_on:   %d\n", asms_on);
     printf("ebs_armed: %d\n", ebs_armed);
-    printf("res_ok: %d\n", res_ok);
+    printf("res_ok:    %d\n", res_ok);
     printf("speed_kmh: %.1f\n", speed_kmh);
 
     return 0;
