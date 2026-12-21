@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#include "as_names.h"
 int main()
 {
     // AS state machine v0.1
@@ -16,32 +16,9 @@ int main()
     int state = 0; 
     // 0 = Off, 1 = ready, 2 = Driving, 3 = Emergency, 4 = Finished 
     printf("\nAll States\n");
-    for (state = 0; state <= 5; state++)
+    for (state =0; state <= 5; state++)
     {
-        printf("%d = ", state);
-        switch (state)
-        {
-            case 0: 
-            printf("AS OFF\n");
-            break;
-            case 1: 
-            printf("AS Ready\n");
-            break;
-            case 2: 
-            printf("AS Driving\n");
-            break; 
-            case 3: 
-            printf("AS Emergency\n");
-            break;
-            case 4: 
-            printf("AS Finished\n");
-            break;
-            default: 
-            printf("Unknown\n");
-            break;
-
-        }
-
+        printf("%d = %s\n", state, as_state_name(state)); 
     }
 
 
