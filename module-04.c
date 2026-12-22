@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 int main(void) {
     int speeds[4] = {12, 15, 9, 20,};
@@ -21,5 +22,8 @@ int main(void) {
     }
     printf("%d\n", best); 
 
+    const char*mission_name = "HowLongAmI";
+    int length = strlen(mission_name); 
+    printf("%d letters in mission_name\n", length);  
     return 0;
 }
