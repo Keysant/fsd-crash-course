@@ -20,10 +20,23 @@ int main(void) {
             best = lap_speeds[i];
         } 
     }
-    printf("%d\n", best); 
 
+    int worst = lap_speeds[0]; 
+    for (int i = 1; i < 6; i++)
+    {
+        if (lap_speeds[i] > worst)
+        {
+            worst = lap_speeds[i];
+        } 
+    }
+
+    printf("Best lap = %d\n", best); 
+    printf("worst lap = %d\n", worst); 
+    
+    
     const char*mission_name = "HowLongAmI";
     int length = strlen(mission_name); 
     printf("%d letters in mission_name\n", length);  
+
     return 0;
 }

@@ -1,30 +1,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "as_names.h"
+#include "as_logic.h"
 
 #define LOG_LEN 8
 #define N_MISSIONS 6
-
-void as_step(int *state, int asms_on, int ebs_ok, int res_ok)
-{
-    if (!res_ok || !ebs_ok)
-    {
-        *state =3; // AS Emergency, from any state
-    }
-    else if (*state == 0 && asms_on)
-    {
-        *state = 1; // AS off so AS ready
-    }
-    else if (*state == 1 && !asms_on)
-    {
-        *state = 0; // AS ready so AS Off
-    }
-    else if (*state == 3 && !asms_on)
-    {
-        *state = 0; // AS emergency so AS Off
-    }
-    // anything else stay in the same state
-}
 
 int main()
 {
@@ -42,7 +22,7 @@ int main()
     int state = 0; 
     // 0 = Off, 1 = ready, 2 = Driving, 3 = Emergency, 4 = Finished 
     printf("\nAll States\n");
-    for (state =0; state <= 5; state++)
+    for (state = 0; state <= 5; state++)
     {
         printf("%d = %s\n", state, as_state_name(state)); 
     }
@@ -91,12 +71,9 @@ int main()
     }
 
     state = 0; 
-    printf("\nRun:\n");
-    for (int t = 0; t < LOG_LEN; t++)
-    {
-        as_step(&state, asms_log[t], ebs_log[t], res_log[t]);
-        printf("t=%d: %s\n", t, as_state_name(state)); 
-    }
+    printf("\nReplay:\n");
+    as_replay(asms_log, ebs_log, res_log, LOG_LEN, &state); 
+    printf("Final state: %s\n", as_state_name(state));  
 
     return 0;
 }
