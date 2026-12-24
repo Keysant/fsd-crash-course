@@ -5,6 +5,7 @@
 
 #define LOG_LEN 8
 #define N_MISSIONS 6
+#define RUN_LEN 11
 
 int main()
 {
@@ -74,6 +75,42 @@ int main()
     printf("\nReplay:\n");
     as_replay(asms_log, ebs_log, res_log, LOG_LEN, &state); 
     printf("Final state: %s\n", as_state_name(state));  
+
+    as_inputs_t run[RUN_LEN] = {
+        {.ebs_armed = 1, .ebs_ok = 1},                                                   // t=0 parked
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1},  // t=1 ready
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1},  // t=2 waiting
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1,
+         .go = 1},                                                                       // t=3 GO
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1},  // t=4 driving
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1,
+         .mission_finished = 1},                                                         // t=5 done, rolling
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1,
+         .mission_finished = 1, .standstill = 1},                                        // t=6 stopped
+        {.ebs_armed = 1, .ebs_ok = 1, .standstill = 1},                                  // t=7 ASMS off
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1,
+         .standstill = 1},                                                               // t=8 ready again
+        {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1,
+         .standstill = 1, .res_emergency = 1},                                           // t=9 RES pressed
+        {.ebs_armed = 1, .ebs_ok = 1, .standstill = 1, .res_emergency = 1},              // t=10 ASMS off
+    };
+
+    as_state_t cur = AS_OFF;
+    uint32_t ms_in_state = 0;
+    printf("\nFull run (as_next):\n");
+    for (int t = 0; t < RUN_LEN; t++)
+    {
+        ms_in_state += 100;   // each row is 100 ms later
+        as_state_t next = as_next(cur, &run[t], ms_in_state);
+        if (next != cur)
+        {
+            printf("t=%d: %s -> %s\n", t, as_state_name(cur), as_state_name(next));
+            cur = next;
+            ms_in_state = 0;   // new state: restart its clock
+        }
+    }
+    printf("Final state: %s\n", as_state_name(cur));
+
 
     return 0;
 }
