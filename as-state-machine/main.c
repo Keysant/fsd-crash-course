@@ -2,10 +2,24 @@
 #include <string.h>
 #include "as_names.h"
 #include "as_logic.h"
+#include "as_can.h"
 
 #define LOG_LEN 8
 #define N_MISSIONS 6
 #define RUN_LEN 11
+
+int inputs_equal(const as_inputs_t *a, const as_inputs_t *b)
+{
+    return a->asms_on == b->asms_on &&
+           a->ebs_armed == b->ebs_armed &&
+           a->ebs_ok == b->ebs_ok &&
+           a->res_emergency == b->res_emergency &&
+           a->go == b->go &&
+           a->mission_selected == b->mission_selected &&
+           a->mission_finished == b->mission_finished &&
+           a->standstill == b->standstill &&
+           a->ts_on == b->ts_on;
+}
 
 int main()
 {
@@ -110,6 +124,25 @@ int main()
         }
     }
     printf("Final state: %s\n", as_state_name(cur));
+
+    printf("\nCAN self-test:\n");
+    for (int t = 0; t < RUN_LEN; t++)
+    {
+        uint16_t bits = as_pack(&run[t]);
+        as_inputs_t back = as_unpack(bits);
+        if (inputs_equal(&run[t], &back))
+        {
+            printf("  row %2d: 0x%04X  round trip OK\n", t, bits);
+        }
+        else
+        {
+            printf("  row %2d: 0x%04X  round trip FAILED\n", t, bits);
+        }
+    }
+
+    // Every input on: the 9 lowest bits are all 1
+    as_inputs_t all_on = {1, 1, 1, 1, 1, 1, 1, 1, 1};
+    printf("  all on: 0x%04X\n", as_pack(&all_on));
 
 
     return 0;
