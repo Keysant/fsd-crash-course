@@ -1,6 +1,12 @@
-#include <stdint.h>
-#define GPIOA_ODR (*(volatile uint32_t *)0x48000014u)
+#include <stdint.h> 
 
-int main(void) {
-    GPIOA_ODR |= (1u << 5);
+#define MY_REG (*(volatile uint32_t *)0x4001000)
+
+int main (void) {
+    MY_REG |= (1u << 2); 
+    MY_REG &= ~(1u << 7); 
+    if (MY_REG & (1u << 0))
+    {
+
+    }
 }
