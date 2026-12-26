@@ -1,5 +1,9 @@
+#define _DEFAULT_SOURCE
+
 #include <stdio.h>
 #include <string.h>
+#include <signal.h>
+#include <unistd.h>
 #include "as_names.h"
 #include "as_logic.h"
 #include "as_can.h"
@@ -7,6 +11,13 @@
 #define LOG_LEN 8
 #define N_MISSIONS 6
 #define RUN_LEN 11
+
+volatile sig_atomic_t g_res_pressed = 0;
+void on_sigint(int sig)
+{
+    (void)sig;
+    g_res_pressed = 1; 
+}
 
 int inputs_equal(const as_inputs_t *a, const as_inputs_t *b)
 {
@@ -144,6 +155,40 @@ int main()
     as_inputs_t all_on = {1, 1, 1, 1, 1, 1, 1, 1, 1};
     printf("  all on: 0x%04X\n", as_pack(&all_on));
 
+    signal(SIGINT, on_sigint);
+    printf("\nLive node: Running every 10ms. Press Ctrl + C to press the RES.\n");
+
+    as_inputs_t live = {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1}; 
+    as_state_t live_state = AS_OFF;
+    uint32_t live_ms = 0;
+    uint32_t live_in_state = 0; 
+
+    while (live_state != AS_EMERGENCY)
+    {
+        live.go = (live_ms >= 1000);
+        if (g_res_pressed)
+        {
+            live.res_emergency = 1;
+        }
+
+        as_state_t next = as_next(live_state, &live, live_in_state);
+        if (next != live_state)
+        {
+            printf("[%5u ms] %s -> %s \n", live_ms, as_state_name(live_state),
+        as_state_name(next)); 
+        live_state = next; 
+        live_in_state = 0; 
+        }
+        else if (live_ms % 1000 == 0)
+        {
+            printf("[%5u ms] %s\n", live_ms, as_state_name(live_state));   // heartbeat
+        }
+
+        usleep(10000);   // sleep = 10 ms
+        live_ms += 10;
+        live_in_state += 10;
+    }
+        printf("RES pressed. Final state: %s\n", as_state_name(live_state));
 
     return 0;
 }
