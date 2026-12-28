@@ -9,7 +9,7 @@ int main()
     constexpr bool T = true;
     constexpr bool F = false;
 
-    // The same run as the Full run in main.c, one row per 100 ms.
+    // The same run as the Full run in main.c, row_ms says how long each row lasts.
     // Columns are in the struct's field order.
     const Inputs run[] = {
         //asms armed ebs_ok res  go  msel mfin still ts
@@ -27,12 +27,15 @@ int main()
     };
     const int n = sizeof(run) / sizeof(run[0]);
 
+    // Row 2 waits 5 s in AS Ready, so GO at t=3 is allowed (5 s rule)
+    const uint32_t row_ms[] = {100, 100, 5000, 100, 100, 100, 100, 100, 100, 100, 100};
+
     StateMachine sm; // starts in AsState::Off
     std::cout << "\nFull run (as_next):\n";
     for (int t = 0; t < n; t++)
     {
         AsState before = sm.state();
-        sm.update(run[t], 100);
+        sm.update(run[t], row_ms[t]);
         if (sm.state() != before)
         {
             std::cout << "t=" << t << ": " << to_string(before) << " -> "

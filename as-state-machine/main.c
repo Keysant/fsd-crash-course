@@ -120,12 +120,15 @@ int main()
         {.ebs_armed = 1, .ebs_ok = 1, .standstill = 1, .res_emergency = 1},              // t=10 ASMS off
     };
 
+    // How long each row lasts. Row 2 waits 5 s in AS Ready, so GO at t=3 is allowed (5 s rule)
+    uint32_t row_ms[RUN_LEN] = {100, 100, 5000, 100, 100, 100, 100, 100, 100, 100, 100};
+
     as_state_t cur = AS_OFF;
     uint32_t ms_in_state = 0;
     printf("\nFull run (as_next):\n");
     for (int t = 0; t < RUN_LEN; t++)
     {
-        ms_in_state += 100;   // each row is 100 ms later
+        ms_in_state += row_ms[t];   // time passes before we look at the row
         as_state_t next = as_next(cur, &run[t], ms_in_state);
         if (next != cur)
         {
@@ -156,7 +159,7 @@ int main()
     printf("  all on: 0x%04X\n", as_pack(&all_on));
 
     signal(SIGINT, on_sigint);
-    printf("\nLive node: Running every 10ms. Press Ctrl + C to press the RES.\n");
+    printf("\nLive mode: Running every 10ms. Press Ctrl + C to press the RES.\n");
 
     as_inputs_t live = {.asms_on = 1, .ebs_armed = 1, .ebs_ok = 1, .ts_on = 1, .mission_selected = 1}; 
     as_state_t live_state = AS_OFF;
@@ -175,9 +178,9 @@ int main()
         if (next != live_state)
         {
             printf("[%5u ms] %s -> %s \n", live_ms, as_state_name(live_state),
-        as_state_name(next)); 
-        live_state = next; 
-        live_in_state = 0; 
+                   as_state_name(next));
+            live_state = next;
+            live_in_state = 0;
         }
         else if (live_ms % 1000 == 0)
         {
@@ -188,7 +191,7 @@ int main()
         live_ms += 10;
         live_in_state += 10;
     }
-        printf("RES pressed. Final state: %s\n", as_state_name(live_state));
+    printf("RES pressed. Final state: %s\n", as_state_name(live_state));
 
     return 0;
 }

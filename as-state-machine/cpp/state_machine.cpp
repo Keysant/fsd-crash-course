@@ -2,8 +2,6 @@
 
 static AsState next_state(AsState s, const Inputs& in, uint32_t ms_in_state)
 {
-    (void)ms_in_state; 
-
     if (s == AsState::Ready || s == AsState::Driving || s == AsState::Finished)
     {
         if (in.res_emergency || !in.ebs_ok)
@@ -26,7 +24,8 @@ switch (s)
             {
                 return AsState::Off;
             }
-            if (in.go)
+            // 5 s rule: GO only counts after 5 s in AS Ready
+            if (in.go && ms_in_state >= 5000)
             {
                 return AsState::Driving;
             }

@@ -38,8 +38,6 @@ void as_replay(const int *asms, const int *ebs, const int *res, int n, int *stat
 
 as_state_t as_next(as_state_t s, const as_inputs_t *in, uint32_t ms_in_state)
 {
-    (void)ms_in_state; 
-
     if (s == AS_READY || s == AS_DRIVING || s == AS_FINISHED)
     {
         if (in->res_emergency || !in->ebs_ok)
@@ -61,7 +59,8 @@ as_state_t as_next(as_state_t s, const as_inputs_t *in, uint32_t ms_in_state)
             {
                 return AS_OFF;
             }
-            if (in->go)
+            // 5 s rule: GO only counts after 5 s in AS Ready
+            if (in->go && ms_in_state >= 5000)
             {
                 return AS_DRIVING;
             }
